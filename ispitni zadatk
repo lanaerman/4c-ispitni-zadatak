@@ -1,0 +1,128 @@
+class Nekretnina:
+    def __init__(self, adresa, kvadratura, bazna_cijena):
+        self.adresa = adresa
+        self.kvadratura = kvadratura
+        self.bazna_cijena = bazna_cijena
+
+    def izracunaj_cijenu(self):
+        return self.kvadratura * self.bazna_cijena
+
+    def ispisi_info(self):
+        print(f"Adresa: {self.adresa}")
+        print(f"Kvadratura: {self.kvadratura} m²")
+        print(f"Cijena: {self.izracunaj_cijenu()} EUR")
+
+
+class Stan(Nekretnina):
+    def __init__(self, adresa, kvadratura, bazna_cijena, kat, ima_lift):
+        super().__init__(adresa, kvadratura, bazna_cijena)
+        self.kat = kat
+        self.ima_lift = ima_lift
+
+    def izracunaj_cijenu(self):
+        cijena = super().izracunaj_cijenu()
+        if self.ima_lift:
+            cijena *= 1.05  # Povećanje za 5%
+        elif self.kat > 2:
+            cijena *= 0.9  # Smanjenje za 10%
+        return cijena
+
+    def ispisi_info(self):
+        super().ispisi_info()
+        print(f"Kat: {self.kat}")
+        print(f"Ima lift: {'Da' if self.ima_lift else 'Ne'}")
+
+    
+
+
+
+class Kuca(Nekretnina):
+    def __init__(self, adresa, kvadratura, bazna_cijena, povrsina_okucnice):
+        super().__init__(adresa, kvadratura, bazna_cijena)
+        self.povrsina_okucnice = povrsina_okucnice
+
+    def izracunaj_cijenu(self):
+        cijena = super().izracunaj_cijenu()
+        cijena += self.povrsina_okucnice * 100  # Cijena okućnice je 100 EUR po m²
+        return cijena
+
+    def ispisi_info(self):
+        super().ispisi_info()
+        print(f"Površina okućnice iznosi: {self.povrsina_okucnice} m²")
+
+
+def main():
+    nekretnine = []  # Lista svih nekretnina
+
+    while True:
+        print("Krov nad glavom d.o.o.")
+        print("==== IZBORNIK ====")
+        print("1. Unos stana")
+        print("2. Unos kuće")
+        print("3. Ispis svih nekretnina")
+        print("4. Prodaja nekretnine ")
+        print("5. Izlaz")
+        izbor = input("Odaberite opciju: ")
+
+        if izbor == "1":
+            # Unos stana
+            try:
+                adresa = input("Unesite adresu stana: ")
+                kvadratura = float(input("Unesite kvadraturu stana (u m²): "))
+                bazna_cijena = float(input("Unesite baznu cijenu (EUR/m²): "))
+                kat = int(input("Unesite kat stana: "))
+                ima_lift = input("Ima li lift (da/ne): ").strip().lower() == "da"
+                
+                stan = Stan(adresa, kvadratura, bazna_cijena, kat, ima_lift)
+                nekretnine.append(stan)
+                print("Stan je uspješno dodan.")
+
+            except ValueError:
+                print("Unos je neispravan. Molimo unesite brojčane vrijednosti.")
+
+        elif izbor == "2":
+            # Unos kuće
+            try:
+                adresa = input("Unesite adresu kuće: ")
+                kvadratura = float(input("Unesite kvadraturu kuće (u m²): "))
+                bazna_cijena = float(input("Unesite baznu cijenu (EUR/m²): "))
+                povrsina_okucnice = float(input("Unesite površinu okućnice (u m²): "))
+                
+                kuca = Kuca(adresa, kvadratura, bazna_cijena, povrsina_okucnice)
+                nekretnine.append(kuca)
+                print("Kuća je uspješno dodana.")
+
+            except ValueError:
+                print("Unos je neispravan. Molimo unesite brojčane vrijednosti.")
+
+        elif izbor == "3":
+            # Ispis svih nekretnina
+            if not nekretnine:
+                print("Nema nekretnina za ispis.")
+            for nekretnina in nekretnine:
+                nekretnina.ispisi_info()
+
+        elif izbor == "4":
+            # Prodaja nekretnine
+            adresa = input("Unesite adresu nekretnine koju želite prodati: ")
+            nekretnina_izbrisana = False
+            for nekretnina in nekretnine:
+                if nekretnina.adresa == adresa:
+                    nekretnine.remove(nekretnina)
+                    print(f"Nekretnina na adresi {adresa} je prodana.")
+                    nekretnina_izbrisana = True
+                    break
+            if not nekretnina_izbrisana:
+                print(f"Nekretnina s adresom {adresa} nije pronađena.")
+
+        elif izbor == "5":
+            # Izlaz
+            print("Izlaz iz programa.")
+            break
+
+        else:
+            print("Ne prepoznajemo opciju. Pokušajte ponovno.")
+
+
+if __name__ == "__main__":
+    main()
